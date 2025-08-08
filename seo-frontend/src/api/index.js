@@ -4,7 +4,8 @@ import { useSettingsStore } from '@/stores'
 
 // 创建axios实例
 const api = axios.create({
-  timeout: 60000,
+  baseURL: 'http://localhost:8000',  // 后端API地址
+  timeout: 300000, // 增加到5分钟，适应AI内容生成的时间需求
   headers: {
     'Content-Type': 'application/json'
   }
@@ -13,41 +14,7 @@ const api = axios.create({
 // 请求拦截器
 api.interceptors.request.use(
   (config) => {
-    const settingsStore = useSettingsStore()
-    
-    // 如果是后端API请求
-    if (config.baseURL === 'http://localhost:8000' || config.url?.startsWith('/api/')) {
-      const token = localStorage.getItem('access_token')
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`
-      }
-    }
-    // 如果是OpenAI API请求
-    else if (config.url && config.url.includes('/chat/completions')) {
-      const { apiSettings } = settingsStore
-      
-      if (!apiSettings.openaiKey) {
-        throw new Error('请先配置API Key')
-      }
-      
-      // 根据模型类型设置基础URL
-      if (apiSettings.model && apiSettings.model.startsWith('deepseek')) {
-        // DeepSeek模型使用DeepSeek API
-        config.baseURL = 'https://api.deepseek.com/v1'
-      } else if (apiSettings.baseUrl) {
-        // 其他模型使用配置的URL
-        config.baseURL = apiSettings.baseUrl
-      }
-      
-      // 设置API密钥
-      config.headers.Authorization = `Bearer ${apiSettings.openaiKey}`
-      
-      // 设置超时时间
-      if (apiSettings.timeout) {
-        config.timeout = apiSettings.timeout * 1000
-      }
-    }
-    
+    // 简化版：移除所有权限验证
     return config
   },
   (error) => {
@@ -74,7 +41,7 @@ api.interceptors.response.use(
           message = 'API密钥无效或已过期'
           break
         case 403:
-          message = '没有权限访问此资源'
+          message = '没有权限访问此资源（简化版已禁用权限验证）'
           break
         case 404:
           message = '请求的资源不存在'
@@ -89,7 +56,11 @@ api.interceptors.response.use(
           message = data?.error?.message || `请求失败 (${status})`
       }
     } else if (error.request) {
-      message = '网络连接失败，请检查网络设置'
+      if (error.code === 'ECONNABORTED') {
+        message = '请求超时，AI内容生成需要较长时间，请耐心等待或稍后重试'
+      } else {
+        message = '网络连接失败，请检查网络设置'
+      }
     } else {
       message = error.message || '未知错误'
     }
@@ -382,22 +353,22 @@ export const backendApi = {
   },
 
   // 生成内容策略
-  async generateStrategy(taskData) {
-    return api.post('/api/generate/strategy', taskData, {
+  async generateStrategy(strategyData) {
+    return api.post('/api/generate/strategy', strategyData, {
       baseURL: 'http://localhost:8000'
     })
   },
 
   // 生成内容大纲
-  async generateOutline(taskData) {
-    return api.post('/api/generate/outline', taskData, {
+  async generateOutline(outlineData) {
+    return api.post('/api/generate/outline', outlineData, {
       baseURL: 'http://localhost:8000'
     })
   },
 
   // 生成完整内容
-  async generateContent(taskData) {
-    return api.post('/api/generate/content', taskData, {
+  async generateContent(contentData) {
+    return api.post('/api/generate/content', contentData, {
       baseURL: 'http://localhost:8000'
     })
   },

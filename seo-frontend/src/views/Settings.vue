@@ -8,10 +8,13 @@
         <p class="page-subtitle">个性化配置您的SEO内容生成器</p>
       </div>
     </div>
-    
+
     <el-row :gutter="24">
       <!-- 左侧菜单 -->
-      <el-col :xs="24" :md="6">
+      <el-col
+        :xs="24"
+        :md="6"
+      >
         <el-card class="settings-menu modern-card">
           <el-menu
             :default-active="activeTab"
@@ -47,28 +50,49 @@
       </el-col>
 
       <!-- 右侧内容 -->
-      <el-col :xs="24" :md="18">
+      <el-col
+        :xs="24"
+        :md="18"
+      >
         <el-card class="settings-content modern-card">
           <!-- API配置 -->
-          <div v-if="activeTab === 'api'" class="settings-panel modern-panel">
+          <div
+            v-if="activeTab === 'api'"
+            class="settings-panel modern-panel"
+          >
             <div class="panel-header">
-              <h3><el-icon><Key /></el-icon> API配置</h3>
+              <h3>
+                <el-icon><Key /></el-icon> API配置
+              </h3>
               <p class="panel-description">配置AI模型API以启用内容生成功能</p>
             </div>
-            
-            <!-- 登录状态 -->
-            <div v-if="isLoggedIn" class="login-section" style="margin-bottom: 30px; padding: 20px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
-              <div class="login-status">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
+
+            <!-- 系统状态 -->
+            <div
+              class="system-status"
+              style="
+                margin-bottom: 30px;
+                padding: 20px;
+                background: #f0f9ff;
+                border-radius: 12px;
+                border: 1px solid #bae6fd;
+              "
+            >
+              <div class="status-info">
+                <div style="display: flex; justify-content: space-between; align-items: center">
                   <div>
-                    <h4 style="margin: 0; color: #10b981;">✓ 已登录后端系统</h4>
-                    <p style="margin: 5px 0 0 0; color: #64748b; font-size: 14px;">设置将自动保存到数据库</p>
+                    <h4 style="margin: 0; color: #0ea5e9">✓ 系统运行正常</h4>
+                    <p style="margin: 5px 0 0 0; color: #64748b; font-size: 14px">SEO内容生成器已就绪</p>
                   </div>
-                  <el-button @click="logout" size="small">退出登录</el-button>
+                  <el-tag
+                    type="success"
+                    size="small"
+                    >运行中</el-tag
+                  >
                 </div>
               </div>
             </div>
-            
+
             <div class="api-form">
               <div class="form-row">
                 <label class="form-label">API Key</label>
@@ -99,12 +123,30 @@
               <div class="form-row">
                 <label class="form-label">模型选择</label>
                 <div class="form-input">
-                  <el-select v-model="apiSettings.model" style="width: 100%">
-                    <el-option label="GPT-4" value="gpt-4" />
-                    <el-option label="GPT-4 Turbo" value="gpt-4-turbo" />
-                    <el-option label="GPT-3.5 Turbo" value="gpt-3.5-turbo" />
-                    <el-option label="DeepSeek Chat" value="deepseek-chat" />
-                    <el-option label="DeepSeek Coder" value="deepseek-coder" />
+                  <el-select
+                    v-model="apiSettings.model"
+                    style="width: 100%"
+                  >
+                    <el-option
+                      label="GPT-4"
+                      value="gpt-4"
+                    />
+                    <el-option
+                      label="GPT-4 Turbo"
+                      value="gpt-4-turbo"
+                    />
+                    <el-option
+                      label="GPT-3.5 Turbo"
+                      value="gpt-3.5-turbo"
+                    />
+                    <el-option
+                      label="DeepSeek Chat"
+                      value="deepseek-chat"
+                    />
+                    <el-option
+                      label="DeepSeek Coder"
+                      value="deepseek-coder"
+                    />
                   </el-select>
                 </div>
               </div>
@@ -122,11 +164,18 @@
                 </div>
               </div>
               <div class="form-actions">
-                <el-button type="primary" class="primary-action-btn" @click="testApiConnection">
+                <el-button
+                  type="primary"
+                  class="primary-action-btn"
+                  @click="testApiConnection"
+                >
                   <el-icon><Connection /></el-icon>
                   测试连接
                 </el-button>
-                <el-button class="secondary-btn" @click="saveApiSettings">
+                <el-button
+                  class="secondary-btn"
+                  @click="saveApiSettings"
+                >
                   <el-icon><Check /></el-icon>
                   保存配置
                 </el-button>
@@ -135,9 +184,14 @@
           </div>
 
           <!-- 内容设置 -->
-          <div v-if="activeTab === 'content'" class="settings-panel modern-panel">
+          <div
+            v-if="activeTab === 'content'"
+            class="settings-panel modern-panel"
+          >
             <div class="panel-header">
-              <h3><el-icon><Document /></el-icon> 内容设置</h3>
+              <h3>
+                <el-icon><Document /></el-icon> 内容设置
+              </h3>
               <p class="panel-description">自定义内容生成的默认参数和偏好设置</p>
             </div>
             <div class="content-form">
@@ -186,16 +240,35 @@
               <div class="form-row">
                 <label class="form-label">内容模板</label>
                 <div class="form-input">
-                  <el-select v-model="contentSettings.template" style="width: 100%">
-                    <el-option label="标准模板" value="standard" />
-                    <el-option label="技术文档" value="technical" />
-                    <el-option label="营销推广" value="marketing" />
-                    <el-option label="新闻资讯" value="news" />
+                  <el-select
+                    v-model="contentSettings.template"
+                    style="width: 100%"
+                  >
+                    <el-option
+                      label="标准模板"
+                      value="standard"
+                    />
+                    <el-option
+                      label="技术文档"
+                      value="technical"
+                    />
+                    <el-option
+                      label="营销推广"
+                      value="marketing"
+                    />
+                    <el-option
+                      label="新闻资讯"
+                      value="news"
+                    />
                   </el-select>
                 </div>
               </div>
               <div class="form-actions">
-                <el-button type="primary" class="primary-action-btn" @click="saveContentSettings">
+                <el-button
+                  type="primary"
+                  class="primary-action-btn"
+                  @click="saveContentSettings"
+                >
                   <el-icon><Check /></el-icon>
                   保存设置
                 </el-button>
@@ -204,9 +277,14 @@
           </div>
 
           <!-- 平台配置 -->
-          <div v-if="activeTab === 'platform'" class="settings-panel modern-panel">
+          <div
+            v-if="activeTab === 'platform'"
+            class="settings-panel modern-panel"
+          >
             <div class="panel-header">
-              <h3><el-icon><Platform /></el-icon> 平台配置</h3>
+              <h3>
+                <el-icon><Platform /></el-icon> 平台配置
+              </h3>
               <p class="panel-description">为不同平台配置专属的内容生成规则</p>
             </div>
             <div class="platform-list">
@@ -226,7 +304,10 @@
                     @change="updatePlatformStatus(platform)"
                   />
                 </div>
-                <div v-if="platform.enabled" class="platform-config">
+                <div
+                  v-if="platform.enabled"
+                  class="platform-config"
+                >
                   <div class="config-row">
                     <label class="config-label">字数范围</label>
                     <div class="config-input">
@@ -250,11 +331,27 @@
                   <div class="config-row">
                     <label class="config-label">内容风格</label>
                     <div class="config-input">
-                      <el-select v-model="platform.style" size="small" style="width: 200px">
-                        <el-option label="专业严谨" value="professional" />
-                        <el-option label="轻松活泼" value="casual" />
-                        <el-option label="深度分析" value="analytical" />
-                        <el-option label="简洁明了" value="concise" />
+                      <el-select
+                        v-model="platform.style"
+                        size="small"
+                        style="width: 200px"
+                      >
+                        <el-option
+                          label="专业严谨"
+                          value="professional"
+                        />
+                        <el-option
+                          label="轻松活泼"
+                          value="casual"
+                        />
+                        <el-option
+                          label="深度分析"
+                          value="analytical"
+                        />
+                        <el-option
+                          label="简洁明了"
+                          value="concise"
+                        />
                       </el-select>
                     </div>
                   </div>
@@ -262,7 +359,11 @@
               </el-card>
             </div>
             <div class="platform-actions">
-              <el-button type="primary" class="primary-action-btn" @click="savePlatformSettings">
+              <el-button
+                type="primary"
+                class="primary-action-btn"
+                @click="savePlatformSettings"
+              >
                 <el-icon><Check /></el-icon>
                 保存平台配置
               </el-button>
@@ -270,12 +371,20 @@
           </div>
 
           <!-- 公司信息 -->
-          <div v-if="activeTab === 'company'" class="settings-panel modern-panel">
+          <div
+            v-if="activeTab === 'company'"
+            class="settings-panel modern-panel"
+          >
             <div class="panel-header">
-              <h3><el-icon><OfficeBuilding /></el-icon> 公司信息</h3>
+              <h3>
+                <el-icon><OfficeBuilding /></el-icon> 公司信息
+              </h3>
               <p class="panel-description">配置公司基本信息，用于内容生成时的个性化定制</p>
             </div>
-            <el-form :model="companyInfo" label-width="120px">
+            <el-form
+              :model="companyInfo"
+              label-width="120px"
+            >
               <el-form-item label="公司名称">
                 <el-input v-model="companyInfo.name" />
               </el-form-item>
@@ -306,7 +415,11 @@
                 />
               </el-form-item>
               <el-form-item>
-                <el-button type="primary" class="primary-action-btn" @click="saveCompanyInfo">
+                <el-button
+                  type="primary"
+                  class="primary-action-btn"
+                  @click="saveCompanyInfo"
+                >
                   <el-icon><Check /></el-icon>
                   保存信息
                 </el-button>
@@ -315,19 +428,31 @@
           </div>
 
           <!-- 导入导出 -->
-          <div v-if="activeTab === 'export'" class="settings-panel modern-panel">
+          <div
+            v-if="activeTab === 'export'"
+            class="settings-panel modern-panel"
+          >
             <div class="panel-header">
-              <h3><el-icon><Download /></el-icon> 导入导出</h3>
+              <h3>
+                <el-icon><Download /></el-icon> 导入导出
+              </h3>
               <p class="panel-description">备份和恢复您的数据，确保数据安全</p>
             </div>
             <div class="export-section">
               <h4>导出数据</h4>
               <p>导出您的历史记录、设置配置等数据</p>
-              <el-button type="primary" class="primary-action-btn" @click="exportData">
+              <el-button
+                type="primary"
+                class="primary-action-btn"
+                @click="exportData"
+              >
                 <el-icon><Download /></el-icon>
                 导出所有数据
               </el-button>
-              <el-button class="secondary-btn" @click="exportHistory">
+              <el-button
+                class="secondary-btn"
+                @click="exportHistory"
+              >
                 <el-icon><Clock /></el-icon>
                 仅导出历史记录
               </el-button>
@@ -342,7 +467,10 @@
                 :show-file-list="false"
                 accept=".json"
               >
-                <el-button type="success" class="success-btn">
+                <el-button
+                  type="success"
+                  class="success-btn"
+                >
                   <el-icon><Upload /></el-icon>
                   选择文件导入
                 </el-button>
@@ -352,7 +480,11 @@
             <div class="reset-section">
               <h4>重置系统</h4>
               <p class="warning-text">⚠️ 此操作将清除所有数据，请谨慎操作</p>
-              <el-button type="danger" class="danger-btn" @click="resetSystem">
+              <el-button
+                type="danger"
+                class="danger-btn"
+                @click="resetSystem"
+              >
                 <el-icon><Delete /></el-icon>
                 重置所有数据
               </el-button>
@@ -360,9 +492,14 @@
           </div>
 
           <!-- 关于系统 -->
-          <div v-if="activeTab === 'about'" class="settings-panel modern-panel">
+          <div
+            v-if="activeTab === 'about'"
+            class="settings-panel modern-panel"
+          >
             <div class="panel-header">
-              <h3><el-icon><InfoFilled /></el-icon> 关于系统</h3>
+              <h3>
+                <el-icon><InfoFilled /></el-icon> 关于系统
+              </h3>
               <p class="panel-description">了解系统版本信息和开发团队</p>
             </div>
             <div class="about-content">
@@ -395,7 +532,10 @@
               <div class="update-info">
                 <h4>更新日志</h4>
                 <el-timeline>
-                  <el-timeline-item timestamp="2024-01-15" placement="top">
+                  <el-timeline-item
+                    timestamp="2024-01-15"
+                    placement="top"
+                  >
                     <el-card>
                       <h5>v1.0.0</h5>
                       <p>初始版本发布，包含基础的内容生成功能</p>
@@ -426,7 +566,7 @@ import {
   Check,
   Clock,
   Upload,
-  Delete
+  Delete,
 } from '@element-plus/icons-vue'
 import { backendApi } from '@/api'
 
@@ -437,7 +577,7 @@ const apiSettings = reactive({
   openaiKey: '',
   baseUrl: 'https://api.openai.com/v1',
   model: 'gpt-4',
-  timeout: 60
+  timeout: 60,
 })
 
 // 内容设置
@@ -446,7 +586,7 @@ const contentSettings = reactive({
   tone: 'professional',
   seoOptimization: true,
   autoSave: true,
-  template: 'standard'
+  template: 'standard',
 })
 
 // 平台设置
@@ -458,7 +598,7 @@ const platformSettings = ref([
     enabled: true,
     minWords: 1500,
     maxWords: 3000,
-    style: 'professional'
+    style: 'professional',
   },
   {
     key: 'wechat',
@@ -467,7 +607,7 @@ const platformSettings = ref([
     enabled: true,
     minWords: 1500,
     maxWords: 2500,
-    style: 'professional'
+    style: 'professional',
   },
   {
     key: 'zhihu',
@@ -476,7 +616,7 @@ const platformSettings = ref([
     enabled: true,
     minWords: 2000,
     maxWords: 4000,
-    style: 'analytical'
+    style: 'analytical',
   },
   {
     key: 'xiaohongshu',
@@ -485,7 +625,7 @@ const platformSettings = ref([
     enabled: false,
     minWords: 800,
     maxWords: 1200,
-    style: 'casual'
+    style: 'casual',
   },
   {
     key: 'weibo',
@@ -494,8 +634,8 @@ const platformSettings = ref([
     enabled: false,
     minWords: 500,
     maxWords: 800,
-    style: 'concise'
-  }
+    style: 'concise',
+  },
 ])
 
 // 公司信息
@@ -506,28 +646,14 @@ const companyInfo = reactive({
   email: 'suxiaobei@geekdance.cn',
   address: '广东省深圳市宝安区新安街道海滨社区甲岸南路22号易尚创意科技大厦1608',
   website: 'https://www.geekdance.cn',
-  business: '软件开发、系统集成、技术咨询、数字化转型解决方案'
+  business: '软件开发、系统集成、技术咨询、数字化转型解决方案',
 })
 
-// 用户认证状态
+// 路由
 const router = useRouter()
-const isLoggedIn = ref(false)
-
-// 检查登录状态
-const checkLoginStatus = () => {
-  const token = localStorage.getItem('access_token')
-  isLoggedIn.value = !!token
-}
-
-// 退出登录
-const logout = () => {
-  localStorage.removeItem('access_token')
-  isLoggedIn.value = false
-  router.push('/login')
-}
 
 // 方法
-const handleMenuSelect = (key) => {
+const handleMenuSelect = key => {
   activeTab.value = key
 }
 
@@ -536,7 +662,7 @@ const testApiConnection = async () => {
     ElMessage.error('请先输入API Key')
     return
   }
-  
+
   ElMessage.info('正在测试连接...')
   // 模拟API测试
   setTimeout(() => {
@@ -550,7 +676,7 @@ const saveApiSettings = async () => {
     await backendApi.updateProfile({
       api_key: apiSettings.openaiKey,
       api_base_url: apiSettings.baseUrl,
-      api_model: apiSettings.model
+      api_model: apiSettings.model,
     })
     // 同时保存到本地存储作为备份
     localStorage.setItem('apiSettings', JSON.stringify(apiSettings))
@@ -590,7 +716,7 @@ const saveContentSettings = async () => {
       content_tone: contentSettings.tone,
       seo_optimization: contentSettings.seoOptimization,
       auto_save: contentSettings.autoSave,
-      content_template: contentSettings.template
+      content_template: contentSettings.template,
     })
     // 同时保存到本地存储作为备份
     localStorage.setItem('contentSettings', JSON.stringify(contentSettings))
@@ -601,7 +727,7 @@ const saveContentSettings = async () => {
   }
 }
 
-const updatePlatformStatus = (platform) => {
+const updatePlatformStatus = platform => {
   ElMessage.success(`${platform.name} ${platform.enabled ? '已启用' : '已禁用'}`)
 }
 
@@ -617,7 +743,7 @@ const savePlatformSettings = async () => {
             min_words: platform.minWords,
             max_words: platform.maxWords,
             style: platform.style,
-            enabled: platform.enabled
+            enabled: platform.enabled,
           })
         } catch (error) {
           // 如果创建失败，可能是已存在，尝试更新
@@ -653,9 +779,9 @@ const exportData = () => {
     contentSettings,
     platformSettings: platformSettings.value,
     companyInfo,
-    exportTime: new Date().toISOString()
+    exportTime: new Date().toISOString(),
   }
-  
+
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
@@ -663,7 +789,7 @@ const exportData = () => {
   a.download = `seo-generator-backup-${new Date().toISOString().split('T')[0]}.json`
   a.click()
   URL.revokeObjectURL(url)
-  
+
   ElMessage.success('数据导出成功')
 }
 
@@ -672,9 +798,9 @@ const exportHistory = () => {
   ElMessage.success('历史记录导出成功')
 }
 
-const handleImport = (file) => {
+const handleImport = file => {
   const reader = new FileReader()
-  reader.onload = (e) => {
+  reader.onload = e => {
     try {
       const data = JSON.parse(e.target.result)
       // 恢复数据
@@ -682,7 +808,7 @@ const handleImport = (file) => {
       Object.assign(contentSettings, data.contentSettings || {})
       platformSettings.value = data.platformSettings || platformSettings.value
       Object.assign(companyInfo, data.companyInfo || {})
-      
+
       ElMessage.success('数据导入成功')
     } catch (error) {
       ElMessage.error('文件格式错误，导入失败')
@@ -694,27 +820,23 @@ const handleImport = (file) => {
 
 const resetSystem = async () => {
   try {
-    await ElMessageBox.confirm(
-      '此操作将清除所有数据，包括设置、历史记录等，确定要继续吗？',
-      '重置系统',
-      {
-        confirmButtonText: '确定重置',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
+    await ElMessageBox.confirm('此操作将清除所有数据，包括设置、历史记录等，确定要继续吗？', '重置系统', {
+      confirmButtonText: '确定重置',
+      cancelButtonText: '取消',
+      type: 'warning',
+    })
+
     // 清除所有本地存储
     localStorage.clear()
-    
+
     // 重置所有设置为默认值
     Object.assign(apiSettings, {
       openaiKey: '',
       baseUrl: 'https://api.openai.com/v1',
       model: 'gpt-4',
-      timeout: 60
+      timeout: 60,
     })
-    
+
     ElMessage.success('系统已重置，请重新配置')
   } catch {
     // 用户取消
@@ -729,22 +851,22 @@ const initializeData = async () => {
     if (savedApiSettings) {
       Object.assign(apiSettings, JSON.parse(savedApiSettings))
     }
-    
+
     const savedContentSettings = localStorage.getItem('contentSettings')
     if (savedContentSettings) {
       Object.assign(contentSettings, JSON.parse(savedContentSettings))
     }
-    
+
     const savedCompanyInfo = localStorage.getItem('companyInfo')
     if (savedCompanyInfo) {
       Object.assign(companyInfo, JSON.parse(savedCompanyInfo))
     }
-    
+
     const savedPlatformSettings = localStorage.getItem('platformSettings')
     if (savedPlatformSettings) {
       platformSettings.value = JSON.parse(savedPlatformSettings)
     }
-    
+
     // 尝试从后端获取最新数据
     try {
       const profileResponse = await backendApi.getProfile()
@@ -755,7 +877,7 @@ const initializeData = async () => {
         if (profile.openai_base_url) apiSettings.baseUrl = profile.openai_base_url
         if (profile.openai_model) apiSettings.model = profile.openai_model
         if (profile.api_timeout) apiSettings.timeout = profile.api_timeout
-        
+
         // 更新内容设置
         if (profile.default_word_count) contentSettings.defaultWordCount = profile.default_word_count
         if (profile.content_tone) contentSettings.tone = profile.content_tone
@@ -766,7 +888,7 @@ const initializeData = async () => {
     } catch (error) {
       console.log('从后端获取用户配置失败，使用本地配置:', error)
     }
-    
+
     // 尝试从后端获取公司信息
     try {
       const companyResponse = await backendApi.getCompanyInfo()
@@ -777,7 +899,6 @@ const initializeData = async () => {
     } catch (error) {
       console.log('从后端获取公司信息失败，使用本地配置:', error)
     }
-    
   } catch (error) {
     console.error('初始化数据失败:', error)
   }
@@ -785,7 +906,6 @@ const initializeData = async () => {
 
 // 页面加载时初始化数据
 onMounted(() => {
-  checkLoginStatus()
   initializeData()
 })
 </script>
@@ -817,7 +937,8 @@ onMounted(() => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="%23ffffff" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>') repeat;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="%23ffffff" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>')
+    repeat;
   animation: float 6s ease-in-out infinite;
 }
 
@@ -1211,7 +1332,8 @@ onMounted(() => {
 }
 
 @keyframes float {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0px);
   }
   50% {
@@ -1319,12 +1441,12 @@ onMounted(() => {
   .settings {
     padding: 15px;
   }
-  
+
   .page-header {
     padding: 40px 20px;
     margin-bottom: 30px;
   }
-  
+
   .page-title {
     font-size: 2.5rem;
   }
@@ -1335,35 +1457,35 @@ onMounted(() => {
     padding: 30px 15px;
     margin-bottom: 25px;
   }
-  
+
   .page-title {
     font-size: 2rem;
   }
-  
+
   .page-subtitle {
     font-size: 1rem;
   }
-  
+
   .settings-menu {
     position: static;
     margin-bottom: 20px;
   }
-  
+
   .panel-header {
     padding: 20px;
   }
-  
+
   .platform-header {
     flex-direction: column;
     align-items: flex-start;
     gap: 15px;
     padding: 15px;
   }
-  
+
   .platform-config {
     padding: 15px;
   }
-  
+
   .export-section,
   .import-section,
   .reset-section,
@@ -1373,21 +1495,21 @@ onMounted(() => {
   .update-info {
     padding: 20px;
   }
-  
+
   /* 移动端表单样式 */
   .form-row {
     flex-direction: column;
     gap: 8px;
     align-items: stretch;
   }
-  
+
   .form-label {
     flex: none;
     text-align: left;
     padding-right: 0;
     line-height: 1.5;
   }
-  
+
   .form-actions {
     padding-left: 0;
     flex-direction: column;
@@ -1398,19 +1520,19 @@ onMounted(() => {
   .settings {
     padding: 10px;
   }
-  
+
   .page-title {
     font-size: 1.8rem;
   }
-  
+
   .modern-card {
     border-radius: 12px;
   }
-  
+
   .panel-header {
     padding: 15px;
   }
-  
+
   .platform-header {
     padding: 12px;
   }

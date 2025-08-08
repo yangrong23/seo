@@ -15,6 +15,7 @@ from database import GeneratedContent as DBGeneratedContent
 from schemas import *
 from auth import authenticate_user, create_access_token, get_current_user, create_user, ACCESS_TOKEN_EXPIRE_MINUTES
 from ai_service import AIService
+from platform_strategies import PlatformStrategies
 
 # 创建FastAPI应用
 app = FastAPI(
@@ -33,7 +34,12 @@ app.add_middleware(
 )
 
 # 创建数据库表
-create_tables()
+try:
+    create_tables()
+    print("✅ 数据库表创建成功")
+except Exception as e:
+    print(f"⚠️ 数据库初始化失败，将在无数据库模式下运行: {e}")
+    # 服务依然可以启动，只是没有数据库功能
 
 # 认证路由
 @app.post("/api/auth/register", response_model=APIResponse)
@@ -100,7 +106,7 @@ def get_profile(current_user: User = Depends(get_current_user)):
 @app.put("/api/user/profile", response_model=APIResponse)
 def update_profile(user_update: UserUpdate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """更新用户资料"""
-    for field, value in user_update.dict(exclude_unset=True).items():
+    for field, value in user_update.model_dump(exclude_unset=True).items():
         setattr(current_user, field, value)
     
     db.commit()
@@ -155,14 +161,14 @@ def create_company_info(company_data: CompanyInfoCreate, current_user: User = De
     
     if existing_company:
         # 更新现有公司信息
-        for field, value in company_data.dict().items():
+        for field, value in company_data.model_dump().items():
             setattr(existing_company, field, value)
         db.commit()
         db.refresh(existing_company)
         return APIResponse(success=True, message="公司信息更新成功")
     else:
         # 创建新的公司信息
-        company = DBCompanyInfo(**company_data.dict(), user_id=current_user.id)
+        company = DBCompanyInfo(**company_data.model_dump(), user_id=current_user.id)
         db.add(company)
         db.commit()
         db.refresh(company)
@@ -191,7 +197,7 @@ def get_platforms(current_user: User = Depends(get_current_user), db: Session = 
 @app.post("/api/platforms", response_model=APIResponse)
 def create_platform(platform_data: PlatformCreate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """创建平台配置"""
-    platform = DBPlatform(**platform_data.dict(), user_id=current_user.id)
+    platform = DBPlatform(**platform_data.model_dump(), user_id=current_user.id)
     db.add(platform)
     db.commit()
     db.refresh(platform)
@@ -204,7 +210,7 @@ def update_platform(platform_id: int, platform_update: PlatformUpdate, current_u
     if not platform:
         raise HTTPException(status_code=404, detail="平台配置不存在")
     
-    for field, value in platform_update.dict(exclude_unset=True).items():
+    for field, value in platform_update.model_dump(exclude_unset=True).items():
         setattr(platform, field, value)
     
     db.commit()
@@ -226,12 +232,84 @@ def get_article_types(db: Session = Depends(get_db)):
         } for at in article_types]
     )
 
+# 平台策略路由
+@app.get("/api/platform-strategies", response_model=APIResponse)
+def get_platform_strategies():
+    """获取平台策略列表"""
+    try:
+        strategies = PlatformStrategies.get_strategies()
+        platform_list = []
+        
+        for key, strategy in strategies.items():
+            platform_list.append({
+                "key": strategy.key,
+                "name": strategy.name,
+                "content_tone": strategy.content_tone,
+                "content_form": strategy.content_form,
+                "user_preference": strategy.user_preference,
+                "soft_ad_suggestions": strategy.soft_ad_suggestions,
+                "word_count_range": {
+                    "min": strategy.word_count_range[0],
+                    "max": strategy.word_count_range[1]
+                },
+                "structure_template": strategy.structure_template,
+                "seo_focus": strategy.seo_focus,
+                "content_style": strategy.content_style,
+                "cta_style": strategy.cta_style,
+                "tag_strategy": strategy.tag_strategy
+            })
+        
+        return APIResponse(
+            success=True,
+            message="获取成功",
+            data=platform_list
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/api/platform-strategies/{platform_key}", response_model=APIResponse)
+def get_platform_strategy(platform_key: str):
+    """获取指定平台的策略详情"""
+    try:
+        strategy = PlatformStrategies.get_strategy(platform_key)
+        if not strategy:
+            raise HTTPException(status_code=404, detail="平台策略不存在")
+        
+        strategy_data = {
+            "key": strategy.key,
+            "name": strategy.name,
+            "content_tone": strategy.content_tone,
+            "content_form": strategy.content_form,
+            "user_preference": strategy.user_preference,
+            "soft_ad_suggestions": strategy.soft_ad_suggestions,
+            "word_count_range": {
+                "min": strategy.word_count_range[0],
+                "max": strategy.word_count_range[1]
+            },
+            "structure_template": strategy.structure_template,
+            "seo_focus": strategy.seo_focus,
+            "content_style": strategy.content_style,
+            "cta_style": strategy.cta_style,
+            "tag_strategy": strategy.tag_strategy,
+            "description": PlatformStrategies.get_strategy_description(platform_key)
+        }
+        
+        return APIResponse(
+            success=True,
+            message="获取成功",
+            data=strategy_data
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 # 内容生成路由
 @app.post("/api/generate/strategy", response_model=APIResponse)
 def generate_strategy(task_data: GenerationTaskCreate, background_tasks: BackgroundTasks, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """生成内容策略"""
     try:
-        print(f"收到生成策略请求: {task_data.dict()}")
+        print(f"收到生成策略请求: {task_data.model_dump()}")
         
         # 验证必填字段
         if not task_data.topic:

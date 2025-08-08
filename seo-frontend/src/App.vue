@@ -1,12 +1,7 @@
 <template>
   <div id="app">
-    <!-- 登录页面使用独立布局 -->
-    <div v-if="$route.name === 'Login'" class="login-layout">
-      <router-view />
-    </div>
-    
-    <!-- 其他页面使用完整布局 -->
-    <el-container v-else class="layout-container">
+    <!-- 应用主布局 -->
+    <el-container class="layout-container">
       <!-- 顶部导航 -->
       <el-header class="header">
         <div class="header-content">
@@ -26,18 +21,11 @@
               <el-menu-item index="/history">历史记录</el-menu-item>
               <el-menu-item index="/settings">设置</el-menu-item>
             </el-menu>
-            
+
             <div class="user-section">
-              <div v-if="isLoggedIn" class="user-info">
-                <span class="username">{{ userInfo?.username || '用户' }}</span>
-                <el-button type="text" @click="logout" class="logout-btn">
-                  退出登录
-                </el-button>
-              </div>
-              <div v-else>
-                <el-button type="text" @click="goToLogin" class="login-btn">
-                  登录
-                </el-button>
+              <div class="user-info">
+                <span class="username">SEO内容生成器</span>
+                <span class="status">● 运行中</span>
               </div>
             </div>
           </div>
@@ -61,58 +49,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
-
-const router = useRouter()
-const route = useRoute()
-const isLoggedIn = ref(false)
-const userInfo = ref(null)
-
-// 检查登录状态
-const checkLoginStatus = () => {
-  const token = localStorage.getItem('access_token')
-  const user = localStorage.getItem('user_info')
-  isLoggedIn.value = !!token
-  if (user) {
-    try {
-      userInfo.value = JSON.parse(user)
-    } catch (e) {
-      userInfo.value = null
-    }
-  }
-}
-
-// 退出登录
-const logout = () => {
-  localStorage.removeItem('access_token')
-  localStorage.removeItem('user_info')
-  isLoggedIn.value = false
-  userInfo.value = null
-  router.push('/login')
-}
-
-// 跳转到登录页面
-const goToLogin = () => {
-  router.push('/login')
-}
-
-// 监听路由变化，更新登录状态
-watch(route, () => {
-  checkLoginStatus()
-}, { immediate: true })
+import { onMounted } from 'vue'
 
 onMounted(() => {
   console.log('SEO内容生成器已启动')
-  checkLoginStatus()
 })
 </script>
 
 <style scoped>
-.login-layout {
-  min-height: 100vh;
-}
-
 .layout-container {
   min-height: 100vh;
   display: flex;
@@ -186,19 +130,14 @@ onMounted(() => {
   font-size: 14px;
 }
 
-.login-btn,
-.logout-btn {
-  color: white !important;
+.status {
+  color: #4ade80;
   font-weight: 500;
-  padding: 8px 16px;
-  border-radius: 6px;
-  transition: all 0.3s ease;
-}
-
-.login-btn:hover,
-.logout-btn:hover {
-  background: rgba(255, 255, 255, 0.15) !important;
-  transform: translateY(-1px);
+  font-size: 12px;
+  background: rgba(74, 222, 128, 0.1);
+  padding: 2px 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(74, 222, 128, 0.2);
 }
 
 .nav-menu {
@@ -269,7 +208,7 @@ onMounted(() => {
   .footer {
     padding: 20px 15px;
   }
-  
+
   .footer-content p {
     font-size: 12px;
     line-height: 1.5;
@@ -281,13 +220,13 @@ onMounted(() => {
   .footer {
     padding: 15px 10px;
   }
-  
+
   .footer-content p {
     font-size: 11px;
     line-height: 1.4;
     margin: 4px 0;
   }
-  
+
   /* 在小屏幕上分行显示 */
   .footer-content p:first-child {
     margin-bottom: 10px;

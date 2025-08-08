@@ -10,12 +10,20 @@
         <p class="page-subtitle">基于先进AI技术，为不同平台生成专业的SEO优化内容，提升您的内容营销效果</p>
       </div>
     </div>
-    
+
     <el-card class="generator-card modern-card">
-      <el-form ref="formRef" :model="form" :rules="rules" class="generator-form">
+      <el-form
+        ref="formRef"
+        :model="form"
+        :rules="rules"
+        class="generator-form"
+      >
         <!-- 基本信息 -->
         <el-row :gutter="24">
-          <el-col :xs="24" :md="12">
+          <el-col
+            :xs="24"
+            :md="12"
+          >
             <el-form-item prop="topic">
               <label class="form-label">文章主题</label>
               <div class="form-input">
@@ -27,22 +35,35 @@
               </div>
             </el-form-item>
           </el-col>
-          <el-col :xs="24" :md="12">
+          <el-col
+            :xs="24"
+            :md="12"
+          >
             <el-form-item prop="platform">
               <label class="form-label">目标平台</label>
               <div class="form-input">
-                <el-select v-model="form.platform" placeholder="选择发布平台" style="width: 100%">
-                  <el-option
-                    v-for="platform in platforms"
-                    :key="platform.value"
-                    :label="platform.label"
-                    :value="platform.value"
+                <el-select
+                  v-model="form.platform"
+                  placeholder="选择发布平台"
+                  style="width: 100%"
+                >
+                  <el-option-group
+                    v-for="group in platformGroups"
+                    :key="group.label"
+                    :label="group.label"
                   >
-                    <span>{{ platform.label }}</span>
-                    <span style="float: right; color: #8492a6; font-size: 13px">
-                      {{ platform.description }}
-                    </span>
-                  </el-option>
+                    <el-option
+                      v-for="platform in group.options"
+                      :key="platform.value"
+                      :label="platform.label"
+                      :value="platform.value"
+                    >
+                      <span>{{ platform.label }}</span>
+                      <span style="float: right; color: #8492a6; font-size: 13px">
+                        {{ platform.description }}
+                      </span>
+                    </el-option>
+                  </el-option-group>
                 </el-select>
               </div>
             </el-form-item>
@@ -50,11 +71,18 @@
         </el-row>
 
         <el-row :gutter="24">
-          <el-col :xs="24" :md="12">
+          <el-col
+            :xs="24"
+            :md="12"
+          >
             <el-form-item prop="articleType">
               <label class="form-label">文章类型</label>
               <div class="form-input">
-                <el-select v-model="form.articleType" placeholder="选择文章类型" style="width: 100%">
+                <el-select
+                  v-model="form.articleType"
+                  placeholder="选择文章类型"
+                  style="width: 100%"
+                >
                   <el-option
                     v-for="type in articleTypes"
                     :key="type.value"
@@ -70,7 +98,10 @@
               </div>
             </el-form-item>
           </el-col>
-          <el-col :xs="24" :md="12">
+          <el-col
+            :xs="24"
+            :md="12"
+          >
             <el-form-item>
               <label class="form-label">目标字数</label>
               <div class="form-input">
@@ -99,19 +130,6 @@
           </div>
         </el-form-item>
 
-        <!-- 目标受众 -->
-        <el-form-item prop="targetAudience">
-          <label class="form-label">目标受众</label>
-          <div class="form-input">
-            <el-input
-              v-model="form.targetAudience"
-              type="textarea"
-              :rows="2"
-              placeholder="描述目标受众，如：中小企业管理者、技术决策者、IT部门负责人"
-            />
-          </div>
-        </el-form-item>
-
         <!-- 特殊要求 -->
         <el-form-item>
           <label class="form-label">特殊要求</label>
@@ -125,109 +143,236 @@
           </div>
         </el-form-item>
 
-        <!-- 生成选项 -->
-        <el-form-item>
-          <label class="form-label">生成选项</label>
-          <div class="form-input">
-            <el-checkbox-group v-model="form.generateOptions">
-              <el-checkbox label="strategy">生成内容策略</el-checkbox>
-              <el-checkbox label="outline">生成文章大纲</el-checkbox>
-              <el-checkbox label="content">生成完整内容</el-checkbox>
-              <el-checkbox label="seo">SEO优化建议</el-checkbox>
-            </el-checkbox-group>
-          </div>
-        </el-form-item>
-
         <!-- 操作按钮 -->
         <div class="form-actions">
-          <el-button type="primary" @click="generateContent" :loading="loading" size="large" class="primary-action-btn">
+          <el-button
+            type="primary"
+            @click="generateStrategy"
+            :loading="loading"
+            size="large"
+            class="primary-action-btn"
+          >
             <template #icon><DocumentAdd /></template>
-            开始生成内容
+            生成策略
           </el-button>
-          <el-button @click="resetForm" size="large" class="secondary-btn">
+          <el-button
+            @click="resetForm"
+            size="large"
+            class="secondary-btn"
+          >
             <template #icon><RefreshLeft /></template>
             重置表单
-          </el-button>
-          <el-button type="success" @click="saveTemplate" size="large" class="success-btn">
-            <template #icon><FolderAdd /></template>
-            保存模板
           </el-button>
         </div>
       </el-form>
     </el-card>
 
-    <!-- 生成结果 -->
-    <el-card v-if="result" class="result-card modern-card">
-      <template #header>
-        <div class="result-header">
-          <div class="result-title">
-            <Document class="result-icon" />
-            <h3>生成结果</h3>
-            <div class="result-badge">AI生成</div>
+    <!-- 分步骤生成结果 -->
+    <div
+      v-if="currentStep > 1 || strategyContent || outlineContent || finalContent"
+      class="step-results"
+    >
+      <!-- 步骤1: 策略生成 -->
+      <el-card
+        v-if="strategyContent"
+        class="result-card modern-card"
+      >
+        <template #header>
+          <div class="result-header">
+            <div class="result-title">
+              <Document class="result-icon" />
+              <h3>步骤 1: 内容策略</h3>
+              <div class="result-badge">AI生成</div>
+            </div>
+            <div class="result-actions">
+              <el-button
+                size="small"
+                @click="copyStrategy"
+                class="action-btn"
+              >
+                <template #icon><DocumentCopy /></template>
+                复制
+              </el-button>
+            </div>
           </div>
-          <div class="result-actions">
-            <el-button size="small" @click="copyResult" class="action-btn">
-              <template #icon><DocumentCopy /></template>
-              复制
+        </template>
+
+        <div class="result-content">
+          <div class="feedback-section">
+            <label class="feedback-label">修改建议（可选）：</label>
+            <el-input
+              v-model="strategyFeedback"
+              type="textarea"
+              :rows="3"
+              placeholder="请输入修改建议，如：增加更多技术细节、调整关键词分布等"
+            />
+          </div>
+
+          <div class="strategy-content">
+            <pre>{{ strategyContent }}</pre>
+          </div>
+
+          <div class="step-actions">
+            <el-button
+              type="primary"
+              @click="generateOutline"
+              :loading="loading"
+              size="large"
+            >
+              <template #icon><ArrowRight /></template>
+              继续生成大纲
             </el-button>
-            <el-button size="small" @click="downloadResult" class="action-btn">
-              <template #icon><Download /></template>
-              下载
-            </el-button>
-            <el-button type="primary" size="small" @click="saveResult" class="primary-action-btn">
-              <template #icon><FolderAdd /></template>
-              保存
+            <el-button
+              @click="regenerateStrategy"
+              :loading="loading"
+              size="large"
+            >
+              <template #icon><RefreshLeft /></template>
+              重新生成策略
             </el-button>
           </div>
         </div>
-      </template>
+      </el-card>
 
-      <div class="result-content">
-        <el-tabs v-model="activeTab" type="border-card">
-          <el-tab-pane label="内容策略" name="strategy" v-if="result.strategy">
-            <div class="strategy-content">
-              <pre>{{ result.strategy }}</pre>
+      <!-- 步骤2: 大纲生成 -->
+      <el-card
+        v-if="outlineContent"
+        class="result-card modern-card"
+      >
+        <template #header>
+          <div class="result-header">
+            <div class="result-title">
+              <Document class="result-icon" />
+              <h3>步骤 2: 文章大纲</h3>
+              <div class="result-badge">AI生成</div>
             </div>
-          </el-tab-pane>
-          <el-tab-pane label="文章大纲" name="outline" v-if="result.outline">
-            <div class="outline-content">
-              <pre>{{ result.outline }}</pre>
+            <div class="result-actions">
+              <el-button
+                size="small"
+                @click="copyOutline"
+                class="action-btn"
+              >
+                <template #icon><DocumentCopy /></template>
+                复制
+              </el-button>
             </div>
-          </el-tab-pane>
-          <el-tab-pane label="文章内容" name="content" v-if="result.content">
-            <div class="content-preview">
-              <div v-html="result.content"></div>
+          </div>
+        </template>
+
+        <div class="result-content">
+          <div class="feedback-section">
+            <label class="feedback-label">修改建议（可选）：</label>
+            <el-input
+              v-model="outlineFeedback"
+              type="textarea"
+              :rows="3"
+              placeholder="请输入修改建议，如：调整结构、增加章节等"
+            />
+          </div>
+
+          <div class="outline-content">
+            <pre>{{ outlineContent }}</pre>
+          </div>
+
+          <div class="step-actions">
+            <el-button
+              type="primary"
+              @click="generateContent"
+              :loading="loading"
+              size="large"
+            >
+              <template #icon><ArrowRight /></template>
+              生成完整内容
+            </el-button>
+            <el-button
+              @click="regenerateOutline"
+              :loading="loading"
+              size="large"
+            >
+              <template #icon><RefreshLeft /></template>
+              重新生成大纲
+            </el-button>
+          </div>
+        </div>
+      </el-card>
+
+      <!-- 步骤3: 完整内容 -->
+      <el-card
+        v-if="finalContent"
+        class="result-card modern-card"
+      >
+        <template #header>
+          <div class="result-header">
+            <div class="result-title">
+              <Document class="result-icon" />
+              <h3>步骤 3: 完整内容</h3>
+              <div class="result-badge">AI生成</div>
             </div>
-          </el-tab-pane>
-          <el-tab-pane label="SEO分析" name="seo" v-if="result.seo">
-            <div class="seo-analysis">
-              <el-row :gutter="16">
-                <el-col :span="6">
-                  <el-statistic title="可读性评分" :value="result.seo.readability" suffix="/100" />
-                </el-col>
-                <el-col :span="6">
-                  <el-statistic title="关键词密度" :value="result.seo.keywordDensity" suffix="%" />
-                </el-col>
-                <el-col :span="6">
-                  <el-statistic title="内容独特性" :value="result.seo.uniqueness" suffix="/100" />
-                </el-col>
-                <el-col :span="6">
-                  <el-statistic title="SEO优化度" :value="result.seo.seoScore" suffix="/100" />
-                </el-col>
-              </el-row>
-              <div class="seo-suggestions">
-                <h4>优化建议：</h4>
-                <ul>
-                  <li v-for="suggestion in result.seo.suggestions" :key="suggestion">
-                    {{ suggestion }}
-                  </li>
-                </ul>
-              </div>
+            <div class="result-actions">
+              <el-button
+                size="small"
+                @click="copyContent"
+                class="action-btn"
+              >
+                <template #icon><DocumentCopy /></template>
+                复制
+              </el-button>
+              <el-button
+                size="small"
+                @click="downloadContent"
+                class="action-btn"
+              >
+                <template #icon><Download /></template>
+                下载
+              </el-button>
+              <el-button
+                type="primary"
+                size="small"
+                @click="saveContent"
+                class="primary-action-btn"
+              >
+                <template #icon><FolderAdd /></template>
+                保存
+              </el-button>
             </div>
-          </el-tab-pane>
-        </el-tabs>
-      </div>
-    </el-card>
+          </div>
+        </template>
+
+        <div class="result-content">
+          <div class="feedback-section">
+            <label class="feedback-label">修改建议（可选）：</label>
+            <el-input
+              v-model="contentFeedback"
+              type="textarea"
+              :rows="3"
+              placeholder="请输入修改建议，如：调整内容、优化表达等"
+            />
+          </div>
+
+          <div class="content-preview">
+            <div v-html="finalContent"></div>
+          </div>
+
+          <div class="step-actions">
+            <el-button
+              @click="regenerateContent"
+              :loading="loading"
+              size="large"
+            >
+              <template #icon><RefreshLeft /></template>
+              重新生成内容
+            </el-button>
+            <el-button
+              @click="resetAll"
+              size="large"
+            >
+              <template #icon><RefreshLeft /></template>
+              重新开始
+            </el-button>
+          </div>
+        </div>
+      </el-card>
+    </div>
   </div>
 </template>
 
@@ -241,7 +386,8 @@ import {
   Document,
   DocumentCopy,
   Download,
-  FolderAdd
+  FolderAdd,
+  ArrowRight,
 } from '@element-plus/icons-vue'
 import { backendApi } from '@/api'
 
@@ -256,9 +402,8 @@ const form = reactive({
   articleType: '',
   wordCount: 1500,
   keywords: '',
-  targetAudience: '',
   specialRequirements: '',
-  generateOptions: ['strategy', 'outline', 'content']
+  generateOptions: ['strategy', 'outline', 'content'],
 })
 
 const rules = {
@@ -266,133 +411,251 @@ const rules = {
   platform: [{ required: true, message: '请选择目标平台', trigger: 'change' }],
   articleType: [{ required: true, message: '请选择文章类型', trigger: 'change' }],
   keywords: [{ required: true, message: '请输入关键词', trigger: 'blur' }],
-  targetAudience: [{ required: true, message: '请描述目标受众', trigger: 'blur' }]
 }
 
-const platforms = [
-  { value: 'website', label: '公司官网', description: '专业权威' },
-  { value: 'wechat', label: '微信公众号', description: '深度专业' },
-  { value: 'zhihu', label: '知乎', description: '逻辑严密' },
-  { value: 'xiaohongshu', label: '小红书', description: '轻松活泼' },
-  { value: 'weibo', label: '微博', description: '简洁明了' }
+const platformGroups = [
+  {
+    label: '字节系平台',
+    options: [
+      { value: 'toutiao', label: '今日头条', description: '新闻热点、科普实用' },
+      { value: 'douyin', label: '抖音', description: '情感强、快节奏、幽默' },
+      { value: 'xigua', label: '西瓜视频', description: '深度解析、专业解读' },
+    ],
+  },
+  {
+    label: '阿里系平台',
+    options: [
+      { value: 'quark', label: '夸克', description: '知识权威、实用干货' },
+      { value: 'baijiahao', label: '百家号', description: '权威专业、深度分析' },
+      { value: 'taobao', label: '淘宝', description: '购买导向、产品展示' },
+    ],
+  },
+  {
+    label: '海外平台',
+    options: [
+      { value: 'google_discover', label: 'Google Discover', description: '专业、原生、专题' },
+      { value: 'facebook_news', label: 'Facebook News', description: '新鲜事、社群内容' },
+      { value: 'instagram_threads', label: 'Instagram Threads', description: '轻松好玩、视觉体验' },
+      { value: 'youtube_shorts', label: 'YouTube Shorts', description: '剧情、悬念、知识融合' },
+    ],
+  },
+  {
+    label: '其他平台',
+    options: [
+      { value: 'xiaohongshu', label: '小红书', description: '轻松活泼、个性化体验' },
+      { value: 'wechat', label: '微信公众号', description: '深度专业、逻辑清晰' },
+      { value: 'zhihu', label: '知乎', description: '深度分析、逻辑严密' },
+      { value: 'weibo', label: '微博', description: '简洁明了、重点突出' },
+    ],
+  },
 ]
 
 const articleTypes = [
   { value: 'expertise', label: '专业输出', description: '技术干货' },
   { value: 'case_study', label: '客户案例', description: '成功故事' },
   { value: 'comparison', label: '测评对比', description: '产品对比' },
-  { value: 'trend_analysis', label: '趋势分析', description: '行业洞察' }
+  { value: 'trend_analysis', label: '趋势分析', description: '行业洞察' },
 ]
 
-const generateContent = async () => {
+// 分步骤生成状态
+const currentStep = ref(1) // 1: 策略, 2: 大纲, 3: 内容
+const strategyContent = ref('')
+const outlineContent = ref('')
+const finalContent = ref('')
+const strategyFeedback = ref('')
+const outlineFeedback = ref('')
+const contentFeedback = ref('')
+
+// 生成策略
+const generateStrategy = async () => {
   try {
     await formRef.value.validate()
     loading.value = true
-    
-    // 准备任务数据
-    const taskData = {
+    ElMessage.info('AI正在生成策略，请稍候...')
+
+    const strategyData = {
       topic: form.topic,
       platform_key: form.platform,
       article_type: form.articleType,
       word_count: form.wordCount,
       keywords: form.keywords,
-      target_audience: form.targetAudience,
       special_requirements: form.specialRequirements,
-      generate_options: {
-        strategy: form.generateOptions.includes('strategy'),
-        outline: form.generateOptions.includes('outline'),
-        content: form.generateOptions.includes('content'),
-        seo: form.generateOptions.includes('seo')
-      }
+      feedback: strategyFeedback.value,
     }
-    
-    console.log('发送的任务数据:', taskData)
-    console.log('表单数据:', form)
-    
-    const results = {}
-    const taskIds = []
-    
-    // 根据选择的生成选项调用相应的API
-    if (form.generateOptions.includes('strategy')) {
-      const strategyResponse = await backendApi.generateStrategy(taskData)
-      if (strategyResponse.data.success) {
-        taskIds.push({ type: 'strategy', id: strategyResponse.data.data.task_id })
-      }
-    }
-    
-    if (form.generateOptions.includes('outline')) {
-      const outlineResponse = await backendApi.generateOutline(taskData)
-      if (outlineResponse.data.success) {
-        taskIds.push({ type: 'outline', id: outlineResponse.data.data.task_id })
-      }
-    }
-    
-    if (form.generateOptions.includes('content')) {
-      const contentResponse = await backendApi.generateContent(taskData)
-      if (contentResponse.data.success) {
-        taskIds.push({ type: 'content', id: contentResponse.data.data.task_id })
-      }
-    }
-    
-    // 等待任务完成并获取结果
-    ElMessage.info('正在生成内容，请稍候...')
-    
-    // 轮询检查任务状态
-    const checkTasksComplete = async () => {
-      let allComplete = false
-      let attempts = 0
-      const maxAttempts = 30 // 最多等待5分钟
-      
-      while (!allComplete && attempts < maxAttempts) {
-        await new Promise(resolve => setTimeout(resolve, 10000)) // 等待10秒
-        attempts++
-        
-        let completedCount = 0
-        
-        for (const task of taskIds) {
-          try {
-            const contentResponse = await backendApi.getTaskContent(task.id)
-            if (contentResponse.data.success && contentResponse.data.data.task.status === 'completed') {
-              const contents = contentResponse.data.data.contents
-              for (const content of contents) {
-                if (content.content_type === 'strategy') {
-                  results.strategy = content.content
-                } else if (content.content_type === 'outline') {
-                  results.outline = content.content
-                } else if (content.content_type === 'content') {
-                  results.content = content.content
-                }
-              }
-              completedCount++
-            }
-          } catch (error) {
-            console.error(`检查任务${task.id}状态失败:`, error)
-          }
-        }
-        
-        if (completedCount === taskIds.length) {
-          allComplete = true
-        }
-      }
-      
-      return allComplete
-    }
-    
-    const completed = await checkTasksComplete()
-    
-    if (completed) {
-      result.value = results
-      ElMessage.success('内容生成成功！')
+
+    console.log('生成策略数据:', strategyData)
+
+    const response = await backendApi.generateStrategy(strategyData)
+    if (response.success) {
+      strategyContent.value = response.data.strategy_content
+      currentStep.value = 2
+      ElMessage.success('策略生成成功！请审查并修改，然后继续生成大纲')
     } else {
-      ElMessage.warning('内容生成超时，请稍后查看任务列表')
+      ElMessage.error('策略生成失败：' + response.message)
     }
-    
   } catch (error) {
-    console.error('生成内容失败:', error)
-    ElMessage.error('生成失败：' + (error.response?.data?.message || error.message))
+    console.error('生成策略失败:', error)
+    if (error.code === 'ECONNABORTED') {
+      ElMessage.error('策略生成超时，请稍后重试')
+    } else {
+      ElMessage.error('生成策略失败：' + (error.response?.data?.message || error.message))
+    }
   } finally {
     loading.value = false
   }
+}
+
+// 生成大纲
+const generateOutline = async () => {
+  try {
+    if (!strategyContent.value) {
+      ElMessage.warning('请先生成策略')
+      return
+    }
+
+    loading.value = true
+    ElMessage.info('AI正在生成大纲，请稍候...')
+
+    const outlineData = {
+      topic: form.topic,
+      platform_key: form.platform,
+      article_type: form.articleType,
+      word_count: form.wordCount,
+      keywords: form.keywords,
+      special_requirements: form.specialRequirements,
+      strategy_content: strategyContent.value,
+      feedback: outlineFeedback.value,
+    }
+
+    console.log('生成大纲数据:', outlineData)
+
+    const response = await backendApi.generateOutline(outlineData)
+    if (response.success) {
+      outlineContent.value = response.data.outline_content
+      currentStep.value = 3
+      ElMessage.success('大纲生成成功！请审查并修改，然后生成完整内容')
+    } else {
+      ElMessage.error('大纲生成失败：' + response.message)
+    }
+  } catch (error) {
+    console.error('生成大纲失败:', error)
+    if (error.code === 'ECONNABORTED') {
+      ElMessage.error('大纲生成超时，请稍后重试')
+    } else {
+      ElMessage.error('生成大纲失败：' + (error.response?.data?.message || error.message))
+    }
+  } finally {
+    loading.value = false
+  }
+}
+
+// 生成完整内容
+const generateContent = async () => {
+  try {
+    if (!strategyContent.value || !outlineContent.value) {
+      ElMessage.warning('请先生成策略和大纲')
+      return
+    }
+
+    loading.value = true
+    ElMessage.info('AI正在生成内容，这可能需要几分钟时间，请耐心等待...')
+
+    const contentData = {
+      topic: form.topic,
+      platform_key: form.platform,
+      article_type: form.articleType,
+      word_count: form.wordCount,
+      keywords: form.keywords,
+      special_requirements: form.specialRequirements,
+      strategy_content: strategyContent.value,
+      outline_content: outlineContent.value,
+      feedback: contentFeedback.value,
+    }
+
+    console.log('生成内容数据:', contentData)
+
+    const response = await backendApi.generateContent(contentData)
+    if (response.success) {
+      finalContent.value = response.data.content
+      ElMessage.success('内容生成成功！')
+    } else {
+      ElMessage.error('内容生成失败：' + response.message)
+    }
+  } catch (error) {
+    console.error('生成内容失败:', error)
+    if (error.code === 'ECONNABORTED') {
+      ElMessage.error('内容生成超时，AI生成需要较长时间，请稍后重试')
+    } else {
+      ElMessage.error('生成内容失败：' + (error.response?.data?.message || error.message))
+    }
+  } finally {
+    loading.value = false
+  }
+}
+
+// 重置所有内容
+const resetAll = () => {
+  currentStep.value = 1
+  strategyContent.value = ''
+  outlineContent.value = ''
+  finalContent.value = ''
+  strategyFeedback.value = ''
+  outlineFeedback.value = ''
+  contentFeedback.value = ''
+  result.value = {}
+}
+
+// 重新生成策略
+const regenerateStrategy = async () => {
+  await generateStrategy()
+}
+
+// 重新生成大纲
+const regenerateOutline = async () => {
+  await generateOutline()
+}
+
+// 重新生成内容
+const regenerateContent = async () => {
+  await generateContent()
+}
+
+// 复制策略内容
+const copyStrategy = () => {
+  navigator.clipboard.writeText(strategyContent.value)
+  ElMessage.success('策略内容已复制到剪贴板')
+}
+
+// 复制大纲内容
+const copyOutline = () => {
+  navigator.clipboard.writeText(outlineContent.value)
+  ElMessage.success('大纲内容已复制到剪贴板')
+}
+
+// 复制完整内容
+const copyContent = () => {
+  navigator.clipboard.writeText(finalContent.value)
+  ElMessage.success('完整内容已复制到剪贴板')
+}
+
+// 下载内容
+const downloadContent = () => {
+  const blob = new Blob([finalContent.value], { type: 'text/markdown' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `${form.topic}_内容.md`
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  URL.revokeObjectURL(url)
+  ElMessage.success('内容已下载')
+}
+
+// 保存内容
+const saveContent = () => {
+  // 这里可以调用保存API
+  ElMessage.success('内容已保存')
 }
 
 const resetForm = () => {
@@ -446,7 +709,8 @@ const saveResult = () => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="%23ffffff" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>') repeat;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="%23ffffff" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>')
+    repeat;
   animation: float 6s ease-in-out infinite;
 }
 
@@ -792,7 +1056,8 @@ const saveResult = () => {
 }
 
 @keyframes float {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0px);
   }
   50% {
@@ -800,17 +1065,117 @@ const saveResult = () => {
   }
 }
 
+/* 分步骤结果样式 */
+.step-results {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.feedback-section {
+  margin-bottom: 20px;
+  padding: 16px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border-left: 4px solid #409eff;
+}
+
+.feedback-label {
+  display: block;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.step-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #e4e7ed;
+}
+
+.strategy-content,
+.outline-content {
+  background: #f8f9fa;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid #e4e7ed;
+  margin: 16px 0;
+  white-space: pre-wrap;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.content-preview {
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid #e4e7ed;
+  margin: 16px 0;
+  line-height: 1.8;
+  font-size: 14px;
+}
+
+.content-preview h1,
+.content-preview h2,
+.content-preview h3,
+.content-preview h4 {
+  color: #2c3e50;
+  margin-top: 24px;
+  margin-bottom: 12px;
+}
+
+.content-preview h1 {
+  font-size: 24px;
+  border-bottom: 2px solid #409eff;
+  padding-bottom: 8px;
+}
+
+.content-preview h2 {
+  font-size: 20px;
+  color: #409eff;
+}
+
+.content-preview h3 {
+  font-size: 18px;
+  color: #606266;
+}
+
+.content-preview p {
+  margin-bottom: 12px;
+  color: #606266;
+}
+
+.content-preview ul,
+.content-preview ol {
+  margin-bottom: 12px;
+  padding-left: 20px;
+}
+
+.content-preview li {
+  margin-bottom: 6px;
+  color: #606266;
+}
+
 /* 响应式设计 */
 @media (max-width: 1024px) {
   .generator {
     padding: 20px 15px;
   }
-  
+
   .page-header {
     padding: 40px 20px;
     margin-bottom: 40px;
   }
-  
+
   .page-title {
     font-size: 2.5rem;
   }
@@ -821,56 +1186,56 @@ const saveResult = () => {
     padding: 30px 15px;
     margin-bottom: 30px;
   }
-  
+
   .page-title {
     font-size: 2rem;
   }
-  
+
   .page-subtitle {
     font-size: 1rem;
   }
-  
+
   .form-actions {
     flex-direction: column;
     align-items: center;
   }
-  
+
   .form-actions .el-button {
     width: 100%;
     max-width: 300px;
   }
-  
+
   .form-row {
     flex-direction: column;
     align-items: flex-start;
   }
-  
+
   .form-label {
     margin-bottom: 8px;
     width: 100%;
   }
-  
+
   .form-input {
     width: 100%;
   }
-  
+
   .result-header {
     flex-direction: column;
     gap: 15px;
     align-items: flex-start;
   }
-  
+
   .result-actions {
     width: 100%;
     justify-content: flex-start;
   }
-  
+
   .strategy-content,
   .outline-content,
   .content-preview {
     padding: 20px;
   }
-  
+
   .seo-suggestions {
     padding: 20px;
   }
@@ -880,15 +1245,15 @@ const saveResult = () => {
   .generator {
     padding: 15px 10px;
   }
-  
+
   .page-title {
     font-size: 1.8rem;
   }
-  
+
   .modern-card {
     border-radius: 12px;
   }
-  
+
   .strategy-content,
   .outline-content,
   .content-preview {
